@@ -148,23 +148,3 @@
       });
     })();
   
-;(() => {
-  const root=document.getElementById('lunch-calculator'); if(!root)return;
-  const $=id=>document.getElementById(id);
-  const fmt=new Intl.NumberFormat('ja-JP');
-  const signed=n=>n>0?'+'+fmt.format(n):n<0?'−'+fmt.format(-n):'0';
-  const bound=(id,min,max,def)=>{const val=Number($(id).value);return $(id).value===''?def:Math.min(max,Math.max(min,Math.round(Number.isFinite(val)?val:def)))};
-  const duration=n=>{const a=Math.abs(n),h=Math.floor(a/60),m=a%60;return (n>0?'+':n<0?'−':'')+(h?fmt.format(h)+'時間':'')+(m||!h?m+'分':'')};
-  const update=()=>{
-    const buy=bound('buy-time',0,40,20),receive=bound('receive-time',0,20,3),people=bound('lunch-count',1,10000,20),days=bound('lunch-days',1,31,20);
-    const before=Math.max(0,40-buy),after=Math.max(0,40-receive),delta=after-before;
-    $('out-buy').textContent=buy+'分';$('out-receive').textContent=receive+'分';$('before-free').textContent='残り'+before+'分';$('after-free').textContent='残り'+after+'分';
-    $('saved-time').replaceChildren(document.createTextNode(signed(delta))); const unit=document.createElement('small');unit.textContent='分';$('saved-time').append(unit);
-    $('saved-month').textContent=duration(delta*people*days);
-    for(const [key,trip,free] of [['before',buy,before],['after',receive,after]]) {
-      $(key+'-trip').style.width=trip/60*100+'%';$(key+'-eat').style.width=Math.min(20,60-trip)/60*100+'%';$(key+'-rest').style.width=free/60*100+'%';
-    }
-  };
-  root.querySelectorAll('input').forEach(i=>{i.addEventListener('input',update);i.addEventListener('change',()=>{if(i.type==='number')i.value=bound(i.id,+i.min,+i.max,+i.defaultValue);update()})});
-  update();
-})();
